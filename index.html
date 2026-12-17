@@ -251,4 +251,312 @@
       background: #ffffff;
       border: 2.5px solid #334155;
       border-radius: 16px;
-      padding: 1
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: clamp(0.9rem, 2.6vw, 1.05rem);
+      color: #0f172a;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+      cursor: grab;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      touch-action: none;
+      z-index: 20;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .trash-card .trash-emoji {
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+
+    .trash-card.dragging {
+      cursor: grabbing;
+      transform: scale(1.12);
+      box-shadow: 0 16px 30px rgba(15, 23, 42, 0.25);
+      z-index: 100;
+      border-color: #10b981;
+    }
+
+    /* 분리수거통 영역 */
+    .bins-container {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding: 10px 8px 14px;
+      background: #e2e8f0;
+      border-top: 2px solid #cbd5e1;
+      z-index: 10;
+    }
+
+    @media (min-width: 600px) {
+      .bins-container {
+        gap: 12px;
+        padding: 14px 16px 18px;
+      }
+    }
+
+    .bin-box {
+      border-radius: 14px;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: white;
+      font-weight: 800;
+      min-height: 92px;
+      box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.2), 0 4px 10px rgba(0, 0, 0, 0.08);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .bin-box.drag-over {
+      transform: translateY(-6px) scale(1.05);
+      filter: brightness(1.12);
+    }
+
+    .bin-icon {
+      font-size: 1.6rem;
+      margin-bottom: 4px;
+    }
+
+    .bin-label {
+      font-size: clamp(0.75rem, 2.3vw, 0.95rem);
+      line-height: 1.2;
+      word-break: keep-all;
+    }
+
+    .bin-food { background: linear-gradient(180deg, #f59e0b, #d97706); }
+    .bin-general { background: linear-gradient(180deg, #64748b, #475569); }
+    .bin-paper { background: linear-gradient(180deg, #3b82f6, #2563eb); }
+    .bin-plastic { background: linear-gradient(180deg, #10b981, #059669); }
+    .bin-vinyl { background: linear-gradient(180deg, #8b5cf6, #7c3aed); }
+
+    /* 중앙 피드백 텍스트 (good job / perfect) */
+    .center-feedback {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      font-weight: 900;
+      font-size: clamp(2.1rem, 6vw, 3.2rem);
+      letter-spacing: 0.02em;
+      z-index: 250;
+      white-space: nowrap;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.22), 0 0 2px #ffffff;
+      animation: centerPop 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .center-feedback.good-job {
+      color: #059669;
+    }
+
+    .center-feedback.perfect {
+      color: #f59e0b;
+      font-size: clamp(2.5rem, 7vw, 3.8rem);
+      text-shadow: 0 5px 18px rgba(245, 158, 11, 0.45), 0 0 3px #ffffff;
+    }
+
+    @keyframes centerPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -40%) scale(0.65);
+      }
+      22% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.1);
+      }
+      75% {
+        opacity: 1;
+        transform: translate(-50%, -54%) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -68%) scale(0.95);
+      }
+    }
+
+    /* ================= 3. 바다 쓰레기 피하기 화면 ================= */
+    #screen-ocean {
+      background: #0284c7;
+      touch-action: none;
+    }
+
+    .ocean-guide {
+      background: rgba(12, 74, 110, 0.9);
+      color: #e0f2fe;
+      text-align: center;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    #oceanCanvas {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* ================= 4. 결과 및 나무 성장 화면 ================= */
+    #screen-result {
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0fdf4 65%, #dcfce7 100%);
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 18px 24px;
+      text-align: center;
+    }
+
+    .result-header {
+      width: 100%;
+    }
+
+    .result-player {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #047857;
+      margin-bottom: 4px;
+    }
+
+    .result-score-box {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #a7f3d0;
+      border-radius: 20px;
+      padding: 14px 24px;
+      display: inline-block;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.15);
+      margin-top: 4px;
+    }
+
+    .result-score-label {
+      font-size: 0.88rem;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    .result-score-value {
+      font-size: clamp(2.2rem, 6vw, 3rem);
+      font-weight: 900;
+      color: #059669;
+      line-height: 1.1;
+      margin: 4px 0;
+    }
+
+    .result-breakdown {
+      font-size: 0.85rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .tree-stage {
+      flex: 1;
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 220px;
+    }
+
+    #treeCanvas {
+      width: 100%;
+      height: 100%;
+      max-height: 310px;
+    }
+
+    .tree-status-text {
+      background: rgba(255, 255, 255, 0.85);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #065f46;
+      margin-top: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .result-buttons {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .result-btn {
+      flex: 1;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .result-btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-rank {
+      background: #0284c7;
+      color: white;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.3);
+    }
+
+    .btn-home {
+      background: #10b981;
+      color: white;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+    }
+
+    /* ================= 순위 모달 ================= */
+    .modal-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 300;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: white;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      max-height: 82dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .modal-close {
+      background: #f1f5f9
