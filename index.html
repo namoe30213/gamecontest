@@ -559,4 +559,1163 @@
     }
 
     .modal-close {
-      background: #f1f5f9
+      background: #f1f5f9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: #475569;
+    }
+
+    .my-rank-banner {
+      background: #ecfdf5;
+      border: 1.5px solid #10b981;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-weight: 800;
+      color: #065f46;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    .rank-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .rank-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .rank-item.is-me {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rank-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+
+    .rank-item:nth-child(1) .rank-num { background: #fbbf24; color: #78350f; }
+    .rank-item:nth-child(2) .rank-num { background: #94a3b8; color: #ffffff; }
+    .rank-item:nth-child(3) .rank-num { background: #d97706; color: #ffffff; }
+  </style>
+</head>
+<body>
+  <div class="app-container" id="appContainer">
+    <!-- ================= 1. 홈 화면 ================= -->
+    <section id="screen-home" class="screen active">
+      <div class="home-badge">🌱 환경 보호 미션 게임</div>
+      <h1 class="home-title">환경 지킴이</h1>
+      <p class="home-subtitle">
+        올바른 분리수거로 점수를 모으고,<br />
+        구피와 함께 바다 쓰레기를 피해 나무를 키워주세요!
+      </p>
+
+      <div class="input-row">
+        <input
+          type="text"
+          id="playerNameInput"
+          placeholder="이름 또는 학번을 입력하세요"
+          maxlength="16"
+          autocomplete="off"
+        />
+        <button id="startGameBtn" type="button">시작</button>
+      </div>
+
+      <div class="home-rules">
+        <div class="rule-card">
+          <strong>1단계 · 분리수거 (45초)</strong>
+          쓰레기를 알맞은 통에 넣으면 +10점!<br />4연속 성공 시 보너스 +5점!
+        </div>
+        <div class="rule-card">
+          <strong>2단계 · 바다 피하기 (30초)</strong>
+          30초 동안 구피가 쓰레기에 부딪히지 않게하세요!
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. 분리수거 게임 화면 ================= -->
+    <section id="screen-sort" class="screen">
+      <div class="hud-bar">
+        <div class="hud-item">
+          <span class="hud-badge">1단계 분리수거</span>
+          <span id="sortPlayerDisplay">플레이어</span>
+        </div>
+        <div class="timer-pill" id="sortTimerDisplay">45초</div>
+        <div class="score-pill" id="sortScoreDisplay">0점</div>
+      </div>
+
+      <div class="sort-guide">
+        위쪽 <strong>스티커</strong>를 드래그해 아래 분리수거통에 넣으세요!
+        <span class="combo-indicator" id="comboDisplay">연속 0회</span>
+      </div>
+
+      <div class="trash-spawn-area" id="trashSpawnArea"></div>
+
+      <div class="bins-container" id="binsContainer">
+        <div class="bin-box bin-food" data-bin="food">
+          <div class="bin-icon">🍌</div>
+          <div class="bin-label">음식물 쓰레기</div>
+        </div>
+        <div class="bin-box bin-general" data-bin="general">
+          <div class="bin-icon">🗑️</div>
+          <div class="bin-label">일반쓰레기</div>
+        </div>
+        <div class="bin-box bin-paper" data-bin="paper">
+          <div class="bin-icon">📰</div>
+          <div class="bin-label">종이</div>
+        </div>
+        <div class="bin-box bin-plastic" data-bin="plastic">
+          <div class="bin-icon">🧴</div>
+          <div class="bin-label">플라스틱</div>
+        </div>
+        <div class="bin-box bin-vinyl" data-bin="vinyl">
+          <div class="bin-icon">🛍️</div>
+          <div class="bin-label">비닐</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. 바다 쓰레기 피하기 화면 ================= -->
+    <section id="screen-ocean" class="screen">
+      <div class="hud-bar">
+        <div class="hud-item">
+          <span class="hud-badge">2단계 바다 탐험</span>
+          <span>속도 1m/s</span>
+        </div>
+        <div class="timer-pill" id="oceanTimerDisplay">30초</div>
+        <div class="score-pill" id="oceanHitDisplay">충돌 0회 (-0점)</div>
+      </div>
+
+      <div class="ocean-guide">
+        💻 컴퓨터: 위·아래 방향키(↑↓) &nbsp;|&nbsp; 📱 휴대폰: 화면 위·아래 터치 이동
+      </div>
+
+      <canvas id="oceanCanvas"></canvas>
+    </section>
+
+    <!-- ================= 4. 결과 및 나무 성장 화면 ================= -->
+    <section id="screen-result" class="screen">
+      <div class="result-header">
+        <div class="result-player" id="resultPlayerText">플레이어님의 환경 보호 결과</div>
+        <div class="result-score-box">
+          <div class="result-score-label">최종 환경 점수</div>
+          <div class="result-score-value" id="finalScoreValue">0점</div>
+          <div class="result-breakdown" id="scoreBreakdownText">
+            분리수거 0점 - 바다 충돌 0개 (0점)
+          </div>
+        </div>
+      </div>
+
+      <div class="tree-stage">
+        <canvas id="treeCanvas"></canvas>
+        <div class="tree-status-text" id="treeStatusText">새싹이 자라나고 있어요!</div>
+      </div>
+
+      <div class="result-buttons">
+        <button type="button" class="result-btn btn-rank" id="openRankBtn">🏆 순위 보기</button>
+        <button type="button" class="result-btn btn-home" id="restartHomeBtn">🏠 처음으로</button>
+      </div>
+    </section>
+
+    <!-- ================= 순위표 모달 ================= -->
+    <div class="modal-overlay" id="rankModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title">🏆 환경 지킴이 순위표</div>
+          <button type="button" class="modal-close" id="closeRankBtn">✕</button>
+        </div>
+        <div class="my-rank-banner" id="myRankBanner">내 순위 계산 중...</div>
+        <div class="rank-list" id="rankList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ================= 오디오 효과음 (Web Audio API) ================= */
+    let audioCtx = null;
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playDingSound(isComboBonus = false) {
+      try {
+        initAudioContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+
+        const osc1 = audioCtx.createOscillator();
+        const gain1 = audioCtx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(1046.5, now);
+        gain1.gain.setValueAtTime(0.001, now);
+        gain1.gain.exponentialRampToValueAtTime(0.28, now + 0.015);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc1.connect(gain1);
+        gain1.connect(audioCtx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.19);
+
+        const osc2 = audioCtx.createOscillator();
+        const gain2 = audioCtx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(1318.5, now + 0.11);
+        gain2.gain.setValueAtTime(0.001, now + 0.11);
+        gain2.gain.exponentialRampToValueAtTime(0.32, now + 0.125);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc2.connect(gain2);
+        gain2.connect(audioCtx.destination);
+        osc2.start(now + 0.11);
+        osc2.stop(now + 0.46);
+
+        if (isComboBonus) {
+          const osc3 = audioCtx.createOscillator();
+          const gain3 = audioCtx.createGain();
+          osc3.type = 'triangle';
+          osc3.frequency.setValueAtTime(1567.98, now + 0.22);
+          gain3.gain.setValueAtTime(0.001, now + 0.22);
+          gain3.gain.exponentialRampToValueAtTime(0.3, now + 0.24);
+          gain3.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+          osc3.connect(gain3);
+          gain3.connect(audioCtx.destination);
+          osc3.start(now + 0.22);
+          osc3.stop(now + 0.64);
+        }
+      } catch (e) {
+        // 오디오 차단 예외 무시
+      }
+    }
+
+    /* ================= 게임 데이터 & 상태 ================= */
+    const TRASH_ITEMS = [
+      { name: '달걀 껍질', bin: 'general', emoji: '🥚' },
+      { name: '치약 튜브', bin: 'general', emoji: '🪥' },
+      { name: '색깔 있는 스티로폼', bin: 'general', emoji: '🍱' },
+      { name: '샴푸통', bin: 'plastic', emoji: '🧴' },
+      { name: '색깔 없는 스티로폼', bin: 'plastic', emoji: '📦' },
+      { name: '신문지', bin: 'paper', emoji: '📰' },
+      { name: '과자 봉지', bin: 'vinyl', emoji: '🍪' },
+      { name: '라면 봉지', bin: 'vinyl', emoji: '🍜' },
+      { name: '감자 껍질', bin: 'food', emoji: '🥔' }
+    ];
+
+    const OCEAN_TRASH_TYPES = [
+      { label: '폐비닐', emoji: '🛍️', radius: 22 },
+      { label: '플라스틱병', emoji: '🧴', radius: 21 },
+      { label: '빈 캔', emoji: '🥫', radius: 20 },
+      { label: '폐그물', emoji: '🕸️', radius: 25 },
+      { label: '스티로폼', emoji: '📦', radius: 23 },
+      { label: '일회용컵', emoji: '🥤', radius: 20 }
+    ];
+
+    const STORAGE_KEY = 'eco_guardian_real_players_v1';
+
+    const gameState = {
+      playerName: '',
+      sortScore: 0,
+      comboCount: 0,
+      sortTimeLeft: 45,
+      oceanTimeLeft: 30,
+      oceanHits: 0,
+      finalScore: 0,
+      currentRecordId: null
+    };
+
+    let sortTimerInterval = null;
+    let sortSpawnInterval = null;
+    let oceanTimerInterval = null;
+    let oceanAnimFrame = null;
+
+    /* ================= 화면 전환 유틸리티 ================= */
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach((sec) => {
+        sec.classList.remove('active');
+      });
+      const target = document.getElementById(screenId);
+      if (target) {
+        target.classList.add('active');
+      }
+    }
+
+    /* ================= 1. 홈 화면 로직 ================= */
+    const playerNameInput = document.getElementById('playerNameInput');
+    const startGameBtn = document.getElementById('startGameBtn');
+
+    function handleStartGame() {
+      initAudioContext();
+      const rawName = playerNameInput.value.trim();
+      gameState.playerName = rawName || '환경지킴이';
+      gameState.sortScore = 0;
+      gameState.comboCount = 0;
+      gameState.sortTimeLeft = 45;
+      gameState.oceanTimeLeft = 30;
+      gameState.oceanHits = 0;
+      gameState.finalScore = 0;
+      gameState.currentRecordId = null;
+
+      startSortGame();
+    }
+
+    startGameBtn.addEventListener('click', handleStartGame);
+    playerNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleStartGame();
+    });
+
+    /* ================= 2. 분리수거 게임 로직 (45초) ================= */
+    const trashSpawnArea = document.getElementById('trashSpawnArea');
+    const sortTimerDisplay = document.getElementById('sortTimerDisplay');
+    const sortScoreDisplay = document.getElementById('sortScoreDisplay');
+    const sortPlayerDisplay = document.getElementById('sortPlayerDisplay');
+    const comboDisplay = document.getElementById('comboDisplay');
+    const binBoxes = document.querySelectorAll('.bin-box');
+
+    function startSortGame() {
+      showScreen('screen-sort');
+      sortPlayerDisplay.textContent = gameState.playerName;
+      updateSortHUD();
+      trashSpawnArea.innerHTML = '';
+
+      for (let i = 0; i < 4; i++) {
+        spawnTrashCard();
+      }
+
+      clearInterval(sortTimerInterval);
+      clearInterval(sortSpawnInterval);
+
+      sortTimerInterval = setInterval(() => {
+        gameState.sortTimeLeft -= 1;
+        updateSortHUD();
+        if (gameState.sortTimeLeft <= 0) {
+          endSortGame();
+        }
+      }, 1000);
+
+      sortSpawnInterval = setInterval(() => {
+        if (trashSpawnArea.children.length < 6) {
+          spawnTrashCard();
+        }
+      }, 1300);
+    }
+
+    function updateSortHUD() {
+      sortTimerDisplay.textContent = `${gameState.sortTimeLeft}초`;
+      sortScoreDisplay.textContent = `${gameState.sortScore}점`;
+      comboDisplay.textContent = `연속 ${gameState.comboCount}회`;
+    }
+
+    function showCenterFeedback(text, isPerfect = false) {
+      const existing = trashSpawnArea.querySelector('.center-feedback');
+      if (existing) existing.remove();
+
+      const el = document.createElement('div');
+      el.className = `center-feedback ${isPerfect ? 'perfect' : 'good-job'}`;
+      el.textContent = text;
+      trashSpawnArea.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+
+    function spawnTrashCard() {
+      const item = TRASH_ITEMS[Math.floor(Math.random() * TRASH_ITEMS.length)];
+      const card = document.createElement('div');
+      card.className = 'trash-card';
+      card.dataset.bin = item.bin;
+      card.innerHTML = `
+        <span class="trash-emoji">${item.emoji}</span>
+        <span>${item.name}</span>
+      `;
+
+      const areaRect = trashSpawnArea.getBoundingClientRect();
+      const maxX = Math.max(20, (areaRect.width || 320) - 150);
+      const maxY = Math.max(20, (areaRect.height || 300) - 95);
+
+      const randX = Math.floor(14 + Math.random() * (maxX - 14));
+      const randY = Math.floor(14 + Math.random() * (maxY - 14));
+
+      card.style.left = `${randX}px`;
+      card.style.top = `${randY}px`;
+
+      attachDragEvents(card);
+      trashSpawnArea.appendChild(card);
+    }
+
+    function attachDragEvents(card) {
+      let isDragging = false;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      const onPointerDown = (e) => {
+        e.preventDefault();
+        initAudioContext();
+        isDragging = true;
+        card.classList.add('dragging');
+        card.setPointerCapture(e.pointerId);
+
+        const rect = card.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+      };
+
+      const onPointerMove = (e) => {
+        if (!isDragging) return;
+        e.preventDefault();
+
+        const areaRect = trashSpawnArea.getBoundingClientRect();
+        const newLeft = e.clientX - areaRect.left - offsetX;
+        const newTop = e.clientY - areaRect.top - offsetY;
+
+        card.style.left = `${newLeft}px`;
+        card.style.top = `${newTop}px`;
+
+        highlightHoveredBin(e.clientX, e.clientY);
+      };
+
+      const onPointerUp = (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        card.classList.remove('dragging');
+        clearBinHighlights();
+
+        const droppedBin = getBinAtPoint(e.clientX, e.clientY);
+        if (droppedBin) {
+          handleTrashDrop(card, droppedBin);
+        } else {
+          clampCardInsideArea(card);
+        }
+      };
+
+      card.addEventListener('pointerdown', onPointerDown);
+      card.addEventListener('pointermove', onPointerMove);
+      card.addEventListener('pointerup', onPointerUp);
+      card.addEventListener('pointercancel', onPointerUp);
+    }
+
+    function highlightHoveredBin(clientX, clientY) {
+      binBoxes.forEach((bin) => {
+        const r = bin.getBoundingClientRect();
+        const inside = clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom;
+        bin.classList.toggle('drag-over', inside);
+      });
+    }
+
+    function clearBinHighlights() {
+      binBoxes.forEach((bin) => bin.classList.remove('drag-over'));
+    }
+
+    function getBinAtPoint(clientX, clientY) {
+      for (const bin of binBoxes) {
+        const r = bin.getBoundingClientRect();
+        if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+          return bin.dataset.bin;
+        }
+      }
+      return null;
+    }
+
+    function clampCardInsideArea(card) {
+      const areaRect = trashSpawnArea.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      let left = parseFloat(card.style.left) || 10;
+      let top = parseFloat(card.style.top) || 10;
+
+      left = Math.max(8, Math.min(left, areaRect.width - cardRect.width - 8));
+      top = Math.max(8, Math.min(top, areaRect.height - cardRect.height - 8));
+
+      card.style.left = `${left}px`;
+      card.style.top = `${top}px`;
+    }
+
+    function handleTrashDrop(card, targetBin) {
+      const correctBin = card.dataset.bin;
+
+      if (correctBin === targetBin) {
+        gameState.sortScore += 10;
+        gameState.comboCount += 1;
+
+        if (gameState.comboCount % 4 === 0) {
+          gameState.sortScore += 5;
+          playDingSound(true);
+          showCenterFeedback('perfect', true);
+        } else {
+          playDingSound(false);
+          showCenterFeedback('good job', false);
+        }
+      } else {
+        gameState.comboCount = 0;
+      }
+
+      card.remove();
+      updateSortHUD();
+
+      if (trashSpawnArea.children.length < 4) {
+        spawnTrashCard();
+      }
+    }
+
+    function endSortGame() {
+      clearInterval(sortTimerInterval);
+      clearInterval(sortSpawnInterval);
+      startOceanGame();
+    }
+
+    /* ================= 3. 바다 쓰레기 피하기 로직 (30초) ================= */
+    const oceanCanvas = document.getElementById('oceanCanvas');
+    const oceanCtx = oceanCanvas.getContext('2d');
+    const oceanTimerDisplay = document.getElementById('oceanTimerDisplay');
+    const oceanHitDisplay = document.getElementById('oceanHitDisplay');
+
+    const keysPressed = {};
+    let touchTargetY = null;
+
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown'].includes(e.key)) {
+        keysPressed[e.key] = true;
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (['ArrowUp', 'ArrowDown'].includes(e.key)) {
+        keysPressed[e.key] = false;
+      }
+    });
+
+    oceanCanvas.addEventListener('pointerdown', (e) => {
+      const rect = oceanCanvas.getBoundingClientRect();
+      touchTargetY = e.clientY - rect.top;
+    });
+
+    oceanCanvas.addEventListener('pointermove', (e) => {
+      if (e.buttons > 0 || e.pointerType === 'touch') {
+        const rect = oceanCanvas.getBoundingClientRect();
+        touchTargetY = e.clientY - rect.top;
+      }
+    });
+
+    oceanCanvas.addEventListener('pointerup', () => {
+      touchTargetY = null;
+    });
+
+    const oceanState = {
+      guppy: {
+        x: 90,
+        y: 200,
+        radius: 22,
+        speed: 250,
+        invincibleTimer: 0,
+        tailPhase: 0
+      },
+      obstacles: [],
+      bubbles: [],
+      distanceMeters: 0,
+      spawnTimer: 0,
+      lastTime: 0
+    };
+
+    function resizeOceanCanvas() {
+      const rect = oceanCanvas.getBoundingClientRect();
+      oceanCanvas.width = rect.width || 600;
+      oceanCanvas.height = rect.height || 500;
+    }
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('screen-ocean').classList.contains('active')) {
+        resizeOceanCanvas();
+      }
+    });
+
+    function startOceanGame() {
+      showScreen('screen-ocean');
+      resizeOceanCanvas();
+
+      oceanState.guppy.x = Math.min(110, oceanCanvas.width * 0.22);
+      oceanState.guppy.y = oceanCanvas.height / 2;
+      oceanState.guppy.invincibleTimer = 0;
+      oceanState.obstacles = [];
+      oceanState.bubbles = [];
+      oceanState.distanceMeters = 0;
+      oceanState.spawnTimer = 0;
+      oceanState.lastTime = performance.now();
+      touchTargetY = null;
+
+      for (let i = 0; i < 18; i++) {
+        oceanState.bubbles.push({
+          x: Math.random() * oceanCanvas.width,
+          y: Math.random() * oceanCanvas.height,
+          r: 2 + Math.random() * 5,
+          speedY: 20 + Math.random() * 35
+        });
+      }
+
+      for (let i = 0; i < 4; i++) {
+        spawnOceanObstacle(oceanCanvas.width * (0.55 + i * 0.14));
+      }
+
+      updateOceanHUD();
+
+      clearInterval(oceanTimerInterval);
+      oceanTimerInterval = setInterval(() => {
+        gameState.oceanTimeLeft -= 1;
+        updateOceanHUD();
+        if (gameState.oceanTimeLeft <= 0) {
+          endOceanGame();
+        }
+      }, 1000);
+
+      cancelAnimationFrame(oceanAnimFrame);
+      oceanAnimFrame = requestAnimationFrame(oceanLoop);
+    }
+
+    function updateOceanHUD() {
+      oceanTimerDisplay.textContent = `${gameState.oceanTimeLeft}초`;
+      oceanHitDisplay.textContent = `충돌 ${gameState.oceanHits}회 (-${gameState.oceanHits * 5}점)`;
+    }
+
+    function spawnOceanObstacle(customX = null) {
+      const type = OCEAN_TRASH_TYPES[Math.floor(Math.random() * OCEAN_TRASH_TYPES.length)];
+      const margin = 34;
+      const y = margin + Math.random() * Math.max(40, oceanCanvas.height - margin * 2);
+      const speedX = 150 + Math.random() * 145;
+
+      oceanState.obstacles.push({
+        x: customX !== null ? customX : oceanCanvas.width + 35 + Math.random() * 50,
+        y,
+        vx: -speedX,
+        vy: (Math.random() - 0.5) * 45,
+        radius: type.radius,
+        emoji: type.emoji,
+        label: type.label,
+        angle: Math.random() * Math.PI * 2,
+        vAngle: (Math.random() - 0.5) * 2.2
+      });
+    }
+
+    function oceanLoop(now) {
+      const dt = Math.min(0.05, (now - oceanState.lastTime) / 1000);
+      oceanState.lastTime = now;
+
+      updateOceanEntities(dt);
+      renderOceanScene();
+
+      if (gameState.oceanTimeLeft > 0) {
+        oceanAnimFrame = requestAnimationFrame(oceanLoop);
+      }
+    }
+
+    function updateOceanEntities(dt) {
+      const g = oceanState.guppy;
+      g.tailPhase += dt * 14;
+      if (g.invincibleTimer > 0) g.invincibleTimer -= dt;
+
+      oceanState.distanceMeters += 1.0 * dt;
+
+      // 구피는 앞/뒤 이동 불가, 위(↑)·아래(↓)로만 이동 가능
+      let moveY = 0;
+      if (keysPressed['ArrowUp']) moveY -= 1;
+      if (keysPressed['ArrowDown']) moveY += 1;
+
+      if (moveY !== 0) {
+        g.y += moveY * g.speed * dt;
+      } else if (touchTargetY !== null) {
+        const dy = touchTargetY - g.y;
+        const dist = Math.abs(dy);
+        if (dist > 4) {
+          g.y += Math.sign(dy) * Math.min(g.speed * 1.25 * dt, dist);
+        }
+      }
+
+      const pad = 28;
+      g.y = Math.max(pad, Math.min(oceanCanvas.height - pad, g.y));
+
+      oceanState.bubbles.forEach((b) => {
+        b.y -= b.speedY * dt;
+        b.x -= 28 * dt;
+        if (b.y < -10) {
+          b.y = oceanCanvas.height + 10;
+          b.x = Math.random() * oceanCanvas.width;
+        }
+        if (b.x < -10) {
+          b.x = oceanCanvas.width + 10;
+        }
+      });
+
+      oceanState.spawnTimer += dt;
+      if (oceanState.spawnTimer >= 0.42) {
+        oceanState.spawnTimer = 0;
+        spawnOceanObstacle();
+        if (Math.random() < 0.55) {
+          spawnOceanObstacle(oceanCanvas.width + 95);
+        }
+      }
+
+      for (let i = oceanState.obstacles.length - 1; i >= 0; i--) {
+        const obs = oceanState.obstacles[i];
+        obs.x += obs.vx * dt;
+        obs.y += obs.vy * dt;
+        obs.angle += obs.vAngle * dt;
+
+        if (obs.y < 28 || obs.y > oceanCanvas.height - 28) {
+          obs.vy *= -1;
+        }
+
+        const dx = obs.x - g.x;
+        const dy = obs.y - g.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < obs.radius + g.radius - 4) {
+          if (g.invincibleTimer <= 0) {
+            gameState.oceanHits += 1;
+            g.invincibleTimer = 0.85;
+            updateOceanHUD();
+          }
+          oceanState.obstacles.splice(i, 1);
+          continue;
+        }
+
+        if (obs.x < -50) {
+          oceanState.obstacles.splice(i, 1);
+        }
+      }
+    }
+
+    function renderOceanScene() {
+      const w = oceanCanvas.width;
+      const h = oceanCanvas.height;
+
+      const grad = oceanCtx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, '#38bdf8');
+      grad.addColorStop(0.55, '#0284c7');
+      grad.addColorStop(1, '#0369a1');
+      oceanCtx.fillStyle = grad;
+      oceanCtx.fillRect(0, 0, w, h);
+
+      oceanCtx.save();
+      oceanCtx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      for (let i = 0; i < 4; i++) {
+        const rayX = ((i * 220 - oceanState.distanceMeters * 30) % (w + 200));
+        oceanCtx.beginPath();
+        oceanCtx.moveTo(rayX, 0);
+        oceanCtx.lineTo(rayX + 70, 0);
+        oceanCtx.lineTo(rayX - 40, h);
+        oceanCtx.lineTo(rayX - 110, h);
+        oceanCtx.closePath();
+        oceanCtx.fill();
+      }
+      oceanCtx.restore();
+
+      oceanCtx.fillStyle = '#fde68a';
+      oceanCtx.fillRect(0, h - 18, w, 18);
+
+      oceanCtx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      oceanCtx.lineWidth = 1.5;
+      oceanState.bubbles.forEach((b) => {
+        oceanCtx.beginPath();
+        oceanCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        oceanCtx.stroke();
+      });
+
+      oceanState.obstacles.forEach((obs) => {
+        oceanCtx.save();
+        oceanCtx.translate(obs.x, obs.y);
+        oceanCtx.rotate(obs.angle);
+
+        oceanCtx.beginPath();
+        oceanCtx.arc(0, 0, obs.radius, 0, Math.PI * 2);
+        oceanCtx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        oceanCtx.fill();
+        oceanCtx.strokeStyle = 'rgba(254, 202, 202, 0.8)';
+        oceanCtx.lineWidth = 2;
+        oceanCtx.stroke();
+
+        oceanCtx.font = '26px sans-serif';
+        oceanCtx.textAlign = 'center';
+        oceanCtx.textBaseline = 'middle';
+        oceanCtx.fillText(obs.emoji, 0, 2);
+        oceanCtx.restore();
+      });
+
+      drawGuppyIllustration(oceanCtx, oceanState.guppy);
+
+      oceanCtx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      oceanCtx.font = 'bold 13px sans-serif';
+      oceanCtx.textAlign = 'left';
+      oceanCtx.fillText(`구피 이동 거리: ${oceanState.distanceMeters.toFixed(1)}m (1m/s)`, 14, h - 26);
+    }
+
+    /* ================= 구피(Guppy) 일러스트 드로잉 ================= */
+    function drawGuppyIllustration(ctx, guppy) {
+      ctx.save();
+      ctx.translate(guppy.x, guppy.y);
+
+      if (guppy.invincibleTimer > 0 && Math.floor(guppy.invincibleTimer * 14) % 2 === 0) {
+        ctx.globalAlpha = 0.45;
+      }
+
+      const tailWag = Math.sin(guppy.tailPhase) * 0.24;
+
+      ctx.save();
+      ctx.translate(-14, 0);
+      ctx.rotate(tailWag);
+
+      const tailGrad = ctx.createLinearGradient(-34, -22, 0, 22);
+      tailGrad.addColorStop(0, '#f43f5e');
+      tailGrad.addColorStop(0.5, '#fb923c');
+      tailGrad.addColorStop(1, '#facc15');
+
+      ctx.fillStyle = tailGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-16, -24, -36, -22, -34, -6);
+      ctx.bezierCurveTo(-30, 0, -30, 0, -34, 6);
+      ctx.bezierCurveTo(-36, 22, -16, 24, 0, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#7f1d1d';
+      [
+        [-22, -8, 2.2],
+        [-26, 2, 2.5],
+        [-19, 8, 2],
+        [-14, -4, 1.8]
+      ].forEach(([sx, sy, sr]) => {
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.moveTo(-4, -10);
+      ctx.quadraticCurveTo(-12, -24, -20, -14);
+      ctx.quadraticCurveTo(-12, -8, -4, -10);
+      ctx.fill();
+
+      const bodyGrad = ctx.createLinearGradient(-16, -12, 22, 12);
+      bodyGrad.addColorStop(0, '#38bdf8');
+      bodyGrad.addColorStop(0.45, '#fde047');
+      bodyGrad.addColorStop(1, '#fb923c');
+
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.ellipse(2, 0, 20, 11.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.85)';
+      ctx.beginPath();
+      ctx.ellipse(-1, 6, 7, 3.5, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(12, -3, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(13.2, -3, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(14, -4, 0.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#9a3412';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(17, 2.5, 3.5, 0.2, Math.PI * 0.85);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function endOceanGame() {
+      clearInterval(oceanTimerInterval);
+      cancelAnimationFrame(oceanAnimFrame);
+
+      const penalty = gameState.oceanHits * 5;
+      gameState.finalScore = Math.max(0, gameState.sortScore - penalty);
+
+      savePlayerRecord();
+      showResultScreen();
+    }
+
+    /* ================= 4. 결과 화면 & 나무 성장 애니메이션 ================= */
+    const resultPlayerText = document.getElementById('resultPlayerText');
+    const finalScoreValue = document.getElementById('finalScoreValue');
+    const scoreBreakdownText = document.getElementById('scoreBreakdownText');
+    const treeStatusText = document.getElementById('treeStatusText');
+    const treeCanvas = document.getElementById('treeCanvas');
+    const treeCtx = treeCanvas.getContext('2d');
+
+    function showResultScreen() {
+      showScreen('screen-result');
+
+      const penalty = gameState.oceanHits * 5;
+      resultPlayerText.textContent = `🌿 ${gameState.playerName}님의 환경 보호 결과`;
+      finalScoreValue.textContent = `${gameState.finalScore}점`;
+      scoreBreakdownText.textContent = `분리수거 ${gameState.sortScore}점 - 바다 충돌 ${gameState.oceanHits}개 (${penalty}점)`;
+
+      if (gameState.finalScore >= 120) {
+        treeStatusText.textContent = '🌳 울창한 숲의 수호자 나무가 자랐어요!';
+      } else if (gameState.finalScore >= 70) {
+        treeStatusText.textContent = '🌲 튼튼하고 푸른 큰 나무가 되었어요!';
+      } else if (gameState.finalScore >= 30) {
+        treeStatusText.textContent = '🌿 무럭무럭 자라는 어린 나무가 되었어요!';
+      } else {
+        treeStatusText.textContent = '🌱 귀여운 새싹이 싹텄어요! 다시 도전해 보세요!';
+      }
+
+      animateTreeGrowth(gameState.finalScore);
+    }
+
+    function animateTreeGrowth(score) {
+      const rect = treeCanvas.getBoundingClientRect();
+      treeCanvas.width = rect.width || 380;
+      treeCanvas.height = rect.height || 260;
+
+      const targetGrowth = Math.min(1, Math.max(0.12, score / 150));
+      let currentProgress = 0;
+
+      function step() {
+        currentProgress += (targetGrowth - currentProgress) * 0.08;
+        if (Math.abs(targetGrowth - currentProgress) < 0.005) {
+          currentProgress = targetGrowth;
+        }
+
+        drawTreeScene(currentProgress, score);
+
+        if (currentProgress < targetGrowth) {
+          requestAnimationFrame(step);
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    function drawTreeScene(growth, score) {
+      const w = treeCanvas.width;
+      const h = treeCanvas.height;
+      treeCtx.clearRect(0, 0, w, h);
+
+      const groundY = h - 26;
+
+      treeCtx.fillStyle = '#86efac';
+      treeCtx.beginPath();
+      treeCtx.ellipse(w / 2, groundY + 10, w * 0.44, 22, 0, 0, Math.PI * 2);
+      treeCtx.fill();
+
+      treeCtx.fillStyle = '#78350f';
+      treeCtx.beginPath();
+      treeCtx.ellipse(w / 2, groundY + 4, 34 + growth * 26, 9, 0, 0, Math.PI * 2);
+      treeCtx.fill();
+
+      const trunkHeight = 35 + growth * (h * 0.48);
+      const trunkWidth = 10 + growth * 22;
+      const topY = groundY - trunkHeight;
+
+      treeCtx.fillStyle = '#92400e';
+      treeCtx.beginPath();
+      treeCtx.moveTo(w / 2 - trunkWidth * 0.65, groundY + 2);
+      treeCtx.lineTo(w / 2 + trunkWidth * 0.65, groundY + 2);
+      treeCtx.lineTo(w / 2 + trunkWidth * 0.35, topY);
+      treeCtx.lineTo(w / 2 - trunkWidth * 0.35, topY);
+      treeCtx.closePath();
+      treeCtx.fill();
+
+      if (growth > 0.3) {
+        treeCtx.strokeStyle = '#92400e';
+        treeCtx.lineWidth = Math.max(4, trunkWidth * 0.28);
+        treeCtx.lineCap = 'round';
+
+        treeCtx.beginPath();
+        treeCtx.moveTo(w / 2, topY + trunkHeight * 0.35);
+        treeCtx.lineTo(w / 2 - 32 * growth, topY + trunkHeight * 0.12);
+        treeCtx.stroke();
+
+        treeCtx.beginPath();
+        treeCtx.moveTo(w / 2, topY + trunkHeight * 0.28);
+        treeCtx.lineTo(w / 2 + 34 * growth, topY + trunkHeight * 0.08);
+        treeCtx.stroke();
+      }
+
+      const leafRadius = 26 + growth * 68;
+      const clusters = [
+        { dx: 0, dy: -leafRadius * 0.35, r: leafRadius * 0.85, color: '#16a34a' },
+        { dx: -leafRadius * 0.58, dy: 0, r: leafRadius * 0.72, color: '#22c55e' },
+        { dx: leafRadius * 0.58, dy: 0, r: leafRadius * 0.72, color: '#15803d' },
+        { dx: 0, dy: 4, r: leafRadius * 0.78, color: '#4ade80' }
+      ];
+
+      clusters.forEach((c) => {
+        treeCtx.fillStyle = c.color;
+        treeCtx.beginPath();
+        treeCtx.arc(w / 2 + c.dx, topY + c.dy, c.r, 0, Math.PI * 2);
+        treeCtx.fill();
+      });
+
+      if (score >= 80) {
+        const fruits = [
+          [-leafRadius * 0.45, -4],
+          [leafRadius * 0.42, -10],
+          [-leafRadius * 0.15, -leafRadius * 0.48],
+          [leafRadius * 0.2, 8]
+        ];
+        fruits.forEach(([fx, fy]) => {
+          treeCtx.fillStyle = '#ef4444';
+          treeCtx.beginPath();
+          treeCtx.arc(w / 2 + fx, topY + fy, 6, 0, Math.PI * 2);
+          treeCtx.fill();
+        });
+      }
+    }
+
+    /* ================= 순위표 (실제 플레이어 기록만 표시) ================= */
+    const openRankBtn = document.getElementById('openRankBtn');
+    const closeRankBtn = document.getElementById('closeRankBtn');
+    const restartHomeBtn = document.getElementById('restartHomeBtn');
+    const rankModal = document.getElementById('rankModal');
+    const rankList = document.getElementById('rankList');
+    const myRankBanner = document.getElementById('myRankBanner');
+
+    function loadLeaderboard() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {
+        // 스토리지 접근 실패 시 빈 배열 반환
+      }
+      return [];
+    }
+
+    function savePlayerRecord() {
+      const list = loadLeaderboard();
+      const recordId = Date.now().toString();
+      gameState.currentRecordId = recordId;
+
+      list.push({
+        id: recordId,
+        name: gameState.playerName,
+        score: gameState.finalScore
+      });
+
+      list.sort((a, b) => b.score - a.score);
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 50)));
+      } catch (e) {
+        // 저장 실패 무시
+      }
+    }
+
+    openRankBtn.addEventListener('click', () => {
+      const list = loadLeaderboard();
+      list.sort((a, b) => b.score - a.score);
+
+      let myRankIndex = list.findIndex((item) => item.id === gameState.currentRecordId);
+      if (myRankIndex === -1) {
+        myRankIndex = list.findIndex(
+          (item) => item.name === gameState.playerName && item.score === gameState.finalScore
+        );
+      }
+
+      const myRank = myRankIndex >= 0 ? myRankIndex + 1 : 1;
+      myRankBanner.textContent = `🎉 ${gameState.playerName}님은 전체 ${list.length}명 중 ${myRank}위입니다! (${gameState.finalScore}점)`;
+
+      rankList.innerHTML = '';
+      list.forEach((entry, idx) => {
+        const isMe = entry.id === gameState.currentRecordId;
+        const row = document.createElement('div');
+        row.className = `rank-item ${isMe ? 'is-me' : ''}`;
+        row.innerHTML = `
+          <div class="rank-left">
+            <span class="rank-num">${idx + 1}</span>
+            <span>${escapeHTML(entry.name)} ${isMe ? '(나)' : ''}</span>
+          </div>
+          <span>${entry.score}점</span>
+        `;
+        rankList.appendChild(row);
+      });
+
+      rankModal.classList.add('active');
+    });
+
+    closeRankBtn.addEventListener('click', () => {
+      rankModal.classList.remove('active');
+    });
+
+    rankModal.addEventListener('click', (e) => {
+      if (e.target === rankModal) {
+        rankModal.classList.remove('active');
+      }
+    });
+
+    restartHomeBtn.addEventListener('click', () => {
+      clearInterval(sortTimerInterval);
+      clearInterval(sortSpawnInterval);
+      clearInterval(oceanTimerInterval);
+      cancelAnimationFrame(oceanAnimFrame);
+      rankModal.classList.remove('active');
+      showScreen('screen-home');
+    });
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+  </script>
+</body>
+</html>
