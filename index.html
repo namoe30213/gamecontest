@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>환경 지킴이</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background: linear-gradient(135deg, #e0f7fa 0%, #e8f5e9 100%);
+      color: #1e293b;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 900px;
+      height: 100dvh;
+      max-height: 760px;
+      background: #ffffff;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 768px) {
+      .app-container {
+        height: 92dvh;
+        border-radius: 24px;
+      }
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ================= 1. 홈 화면 ================= */
+    #screen-home {
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      background: radial-gradient(circle at top right, #d1fae5, #ffffff 60%, #e0f2fe 100%);
+      text-align: center;
+    }
+
+    .home-badge {
+      background: #10b981;
+      color: white;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .home-title {
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 900;
+      color: #064e3b;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .home-subtitle {
+      font-size: clamp(0.95rem, 2.8vw, 1.1rem);
+      color: #475569;
+      margin-bottom: 32px;
+      line-height: 1.5;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 440px;
+      background: #f8fafc;
+      padding: 8px;
+      border-radius: 16px;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .input-row:focus-within {
+      border-color: #10b981;
+      background: #ffffff;
+    }
+
+    #playerNameInput {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 12px 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #0f172a;
+      outline: none;
+      min-width: 0;
+    }
+
+    #startGameBtn {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 26px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    #startGameBtn:active {
+      transform: scale(0.96);
+    }
+
+    .home-rules {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 520px;
+      text-align: left;
+    }
+
+    .rule-card {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.88rem;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    .rule-card strong {
+      display: block;
+      color: #047857;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    /* ================= 공통 상단 HUD ================= */
+    .hud-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      z-index: 10;
+    }
+
+    .hud-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #1e293b;
+    }
+
+    .hud-badge {
+      background: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: #475569;
+    }
+
+    .timer-pill {
+      background: #fee2e2;
+      color: #dc2626;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 1.05rem;
+    }
+
+    .score-pill {
+      background: #d1fae5;
+      color: #047857;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 1.05rem;
+    }
+
+    /* ================= 2. 분리수거 게임 화면 ================= */
+    #screen-sort {
+      background: #f0fdf4;
+      touch-action: none;
+    }
+
+    .sort-guide {
+      text-align: center;
+      padding: 8px 12px;
+      background: #ecfdf5;
+      color: #065f46;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-bottom: 1px dashed #a7f3d0;
+    }
+
+    .combo-indicator {
+      display: inline-block;
+      margin-left: 8px;
+      background: #f59e0b;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .trash-spawn-area {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .trash-card {
+      position: absolute;
+      background: #ffffff;
+      border: 2.5px solid #334155;
+      border-radius: 16px;
+      padding: 1
